@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Requisição de Insumos e Materiais • Secretaria Municipal de Saúde</title>
+<title>Requisição e Inventário de Insumos • Secretaria Municipal de Saúde</title>
 <style>
   :root {
     --bg: #1e1e1e;
@@ -76,7 +76,7 @@
   }
 
   .doc-tab-btn {
-    padding: 10px 12px;
+    padding: 11px 12px;
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--card);
@@ -260,19 +260,30 @@
   .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
 
   .controls button {
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 8px 14px;
+    padding: 8px 13px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 700;
     transition: 0.2s;
+  }
+
+  .controls button.btn-stock {
+    background: #252f3f;
+    border-color: var(--accent);
+    color: var(--accent-light);
+  }
+
+  .controls button.btn-stock:hover {
+    background: var(--accent);
+    color: #fff;
   }
 
   .controls button.btn-export {
@@ -413,6 +424,10 @@
 
   table.edit-table tr.row-requested {
     background: rgba(53, 132, 228, 0.09);
+  }
+
+  table.edit-table tr.row-stock-only {
+    background: rgba(46, 194, 126, 0.06);
   }
 
   table.edit-table td input {
@@ -628,34 +643,30 @@
 <aside id="sidebar">
   <div class="brand">
     <h1>SIS-Insumos • Saúde</h1>
-    <p>Requisição de Materiais de Consumo<br>Secretaria Municipal de Saúde</p>
+    <p>Pedidos &amp; Inventário Semanal<br>Secretaria Municipal de Saúde</p>
   </div>
 
   <div class="doc-switcher">
-    <button id="tab-btn-LIMPEZA" class="doc-tab-btn active" onclick="switchCategory('LIMPEZA')">
-      <span>🧹 Produtos de Limpeza</span>
-      <span id="cnt-LIMPEZA">0</span>
+    <button id="tab-btn-LIMPEZA_ESCRITORIO" class="doc-tab-btn active" onclick="switchCategory('LIMPEZA_ESCRITORIO')">
+      <span>🧹 Limpeza e Escritório</span>
+      <span id="cnt-LIMPEZA_ESCRITORIO">0</span>
     </button>
     <button id="tab-btn-PAPEL_TONER" class="doc-tab-btn" onclick="switchCategory('PAPEL_TONER')">
       <span>🖨️ Papel Sulfite e Toner</span>
       <span id="cnt-PAPEL_TONER">0</span>
     </button>
-    <button id="tab-btn-ESCRITORIO" class="doc-tab-btn" onclick="switchCategory('ESCRITORIO')">
-      <span>📎 Materiais de Escritório</span>
-      <span id="cnt-ESCRITORIO">0</span>
-    </button>
   </div>
 
   <div class="progress-panel">
     <div class="progress-panel-header">
-      <span>ITENS COM ESTOQUE DECLARADO</span>
-      <span id="prog-count">0 / 0</span>
+      <span>ITENS COM ESTOQUE INFORMADO</span>
+      <span id="prog-count">0</span>
     </div>
     <div class="progress-bar-bg">
       <div class="progress-bar-fill" id="prog-fill"></div>
     </div>
     <div class="progress-status-text">
-      <span id="prog-msg">Selecione itens para pedir</span>
+      <span id="prog-msg">Informe estoques ou quantidades</span>
       <span>🔒 Auditoria</span>
     </div>
   </div>
@@ -666,12 +677,13 @@
       <div id="sb-unidade-nome">Não conectado</div>
       <div id="sb-unidade-id" style="font-size:11px; color:var(--muted);">—</div>
     </div>
+    <div class="info-pill" style="border-left-color: var(--success);">
+      <strong>📊 Atualização Semanal</strong>
+      Para informar apenas o estoque atual da semana (sem pedir material), preencha só a coluna <strong>Estoque Atual</strong> e clique em <em>Atualizar Estoque</em>.
+    </div>
     <div class="info-pill" style="border-left-color: var(--warning);">
-      <strong>Fluxo Obrigatório (1Doc)</strong>
-      1. Conte o saldo físico na prateleira.<br>
-      2. Envie o pedido da categoria.<br>
-      3. Salve o PDF A4 gerado.<br>
-      4. Anexe o PDF no Memorando via <strong>1Doc</strong>.
+      <strong>📤 Pedido Formal (1Doc)</strong>
+      Preencha <strong>Estoque Atual</strong> + <strong>Qtd. Pedida</strong>, clique em <em>Enviar Pedido</em> e anexe o PDF A4 gerado no Memorando via <strong>1Doc</strong>.
     </div>
   </div>
 
@@ -685,10 +697,11 @@
   <header id="topbar">
     <div class="top-left">
       <button id="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
-      <span id="active-cat-badge" class="badge">🧹 PRODUTOS DE LIMPEZA</span>
+      <span id="active-cat-badge" class="badge">🧹 LIMPEZA E ESCRITÓRIO</span>
       <span id="top-unit-badge" class="badge-save">Aguardando Login</span>
     </div>
     <div class="controls">
+      <button class="btn-stock" id="btn-submit-stock" onclick="submitStockOnly()">📊 Atualizar Apenas Estoque (Sem Pedido)</button>
       <button class="btn-export" id="btn-submit-order" onclick="submitCurrentOrder()">📤 Enviar Pedido &amp; Gerar PDF (1Doc)</button>
     </div>
   </header>
@@ -696,7 +709,7 @@
   <section id="workspace">
     <div class="section-card">
       <div class="section-top">
-        <div class="section-title">👤 Identificação do Solicitante na Unidade</div>
+        <div class="section-title">👤 Identificação do Responsável na Unidade</div>
         <span class="req-tag">Obrigatório (*)</span>
       </div>
       <div class="form-grid-2">
@@ -706,18 +719,20 @@
         </div>
         <div class="field-group">
           <label>Filtrar Item na Lista</label>
-          <input type="text" id="busca-item" placeholder="Digite para filtrar (ex.: Sulfite, Detergente, Toner)..." oninput="renderItemsTable()">
+          <input type="text" id="busca-item" placeholder="Digite para filtrar (ex.: Sulfite, Detergente, Caneta, Toner)..." oninput="renderItemsTable()">
         </div>
       </div>
     </div>
 
     <div class="section-card mandatory">
       <div class="section-top">
-        <div class="section-title" id="cat-card-title">🧹 Lista de Itens — Produtos de Limpeza</div>
+        <div class="section-title" id="cat-card-title">🧹 Lista de Itens — Limpeza e Materiais de Escritório</div>
         <span class="req-tag">Sem Copia e Cola</span>
       </div>
       <div class="alert-box">
-        <strong>Regra de Auditoria:</strong> Os pedidos de <strong>Limpeza</strong>, <strong>Papel/Toner</strong> e <strong>Escritório</strong> são enviados de forma <strong>independente</strong>. Para cada item com <em>Quantidade Pedida &gt; 0</em>, é obrigatório digitar manualmente o <strong>Estoque Atual</strong> existente na unidade (digite <code>0</code> se acabou).
+        <strong>Dois modos de uso:</strong><br>
+        • <strong>Atualização Semanal de Estoque (sem pedido):</strong> Preencha apenas a coluna <em>Estoque Atual</em> dos itens conferidos e clique em <strong>📊 Atualizar Apenas Estoque</strong>.<br>
+        • <strong>Requisição de Material (1Doc):</strong> Preencha <em>Estoque Atual</em> (obrigatório, digite <code>0</code> se acabou) + <em>Qtd. Pedida</em> e clique em <strong>📤 Enviar Pedido &amp; Gerar PDF</strong>.
       </div>
       <div class="table-wrap" id="items-table-wrap">
         <p style="color:var(--muted); font-size:13px;">Faça login para carregar o catálogo oficial.</p>
@@ -752,7 +767,7 @@
   </div>
 </div>
 
-<!-- MODAL DE SUCESSO -->
+<!-- MODAL DE SUCESSO (PEDIDO) -->
 <div id="success-modal" class="modal-overlay">
   <div class="modal-content" style="border-color: var(--success);">
     <div class="modal-header">
@@ -774,19 +789,18 @@
 </div>
 
 <script>
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHyrdTtS2t4bGWbAgKSLeIACkYYHQwOBDIBNSZ_rn4V9C7ZtVDEdSD-4fgPdOQXpAC/exec";
+const APPS_SCRIPT_URL = https://script.google.com/macros/s/AKfycbwHyrdTtS2t4bGWbAgKSLeIACkYYHQwOBDIBNSZ_rn4V9C7ZtVDEdSD-4fgPdOQXpAC/exec;
 const PREFEITURA_NOME = "PREFEITURA MUNICIPAL DE ATIBAIA";
 const SECRETARIA_NOME = "SECRETARIA MUNICIPAL DE SAÚDE";
 
 const CAT_LABELS = {
-  LIMPEZA: { icon: "🧹", nome: "Produtos de Limpeza", setor: "Setor de Limpeza / Almoxarifado" },
-  PAPEL_TONER: { icon: "🖨️", nome: "Papel Sulfite e Toner", setor: "Setor de TI / Insumos de Impressão" },
-  ESCRITORIO: { icon: "📎", nome: "Materiais de Escritório", setor: "Almoxarifado / Expediente" }
+  LIMPEZA_ESCRITORIO: { icon: "🧹", nome: "Limpeza e Materiais de Escritório", setor: "Almoxarifado / Limpeza e Expediente" },
+  PAPEL_TONER: { icon: "🖨️", nome: "Papel Sulfite e Toner", setor: "Setor de TI / Insumos de Impressão" }
 };
 
 let session = { unidade_id: "", senha: "", unidade_nome: "", unidade_tipo: "" };
 let catalogo = [];
-let activeCategory = "LIMPEZA";
+let activeCategory = "LIMPEZA_ESCRITORIO";
 let formState = {};
 let lastOrderData = null;
 
@@ -836,7 +850,7 @@ async function handleLoginSubmit(ev) {
     document.getElementById("top-unit-badge").innerText = "✓ " + session.unidade_nome;
     document.getElementById("login-modal").classList.remove("open");
 
-    switchCategory("LIMPEZA");
+    switchCategory("LIMPEZA_ESCRITORIO");
   } catch (err) {
     errEl.innerText = "Erro de conexão: " + err.message;
     errEl.classList.remove("hidden");
@@ -883,10 +897,11 @@ function renderItemsTable() {
     const st = formState[it.item_id] || { estoque: "", qtd: "" };
     const qtdNum = parseInt(st.qtd, 10) || 0;
     const estValido = st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
-    const estClass = qtdNum > 0 ? (estValido ? "inp-ok" : "inp-error") : "";
+    const estClass = qtdNum > 0 ? (estValido ? "inp-ok" : "inp-error") : (estValido ? "inp-ok" : "");
+    const rowClass = qtdNum > 0 ? "row-requested" : (estValido ? "row-stock-only" : "");
 
     return `
-      <tr class="${qtdNum > 0 ? 'row-requested' : ''}" id="row-${it.item_id}">
+      <tr class="${rowClass}" id="row-${it.item_id}">
         <td style="width:95px; color:var(--muted); font-family:monospace; font-size:12px;">${escapeHtml(it.item_id)}</td>
         <td><strong>${escapeHtml(it.descricao)}</strong></td>
         <td style="width:95px; text-align:center; color:#cfcfcf;">${escapeHtml(it.unidade_medida)}</td>
@@ -917,7 +932,7 @@ function renderItemsTable() {
           <th>Descrição do Insumo</th>
           <th style="text-align:center;">Unid.</th>
           <th style="text-align:center;">Estoque Atual *</th>
-          <th style="text-align:center;">Qtd. Pedida</th>
+          <th style="text-align:center;">Qtd. Pedida (Opcional p/ Inventário)</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -935,9 +950,12 @@ function onFieldChange(itemId, field, value) {
 
   const row = document.getElementById("row-" + itemId);
   const estInp = document.getElementById("est-" + itemId);
-  if (row) row.classList.toggle("row-requested", qtdNum > 0);
+  if (row) {
+    row.classList.toggle("row-requested", qtdNum > 0);
+    row.classList.toggle("row-stock-only", qtdNum === 0 && estValido);
+  }
   if (estInp) {
-    estInp.classList.toggle("inp-ok", qtdNum > 0 && estValido);
+    estInp.classList.toggle("inp-ok", estValido);
     estInp.classList.toggle("inp-error", qtdNum > 0 && !estValido);
   }
   updateCountersAndProgress();
@@ -948,24 +966,92 @@ function updateCountersAndProgress() {
     const count = catalogo.filter(it => {
       if (it.categoria !== cat) return false;
       const st = formState[it.item_id];
-      return st && (parseInt(st.qtd, 10) || 0) > 0;
+      return st && ((parseInt(st.qtd, 10) || 0) > 0 || (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10))));
     }).length;
     const el = document.getElementById("cnt-" + cat);
     if (el) el.innerText = count;
   });
 
-  const pedCat = catalogo.filter(it => it.categoria === activeCategory && formState[it.item_id] && (parseInt(formState[it.item_id].qtd, 10) || 0) > 0);
-  const okCat = pedCat.filter(it => {
-    const e = formState[it.item_id].estoque;
-    return e !== "" && !isNaN(parseInt(e, 10)) && parseInt(e, 10) >= 0;
+  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
+  const comEstoque = itensCat.filter(it => {
+    const st = formState[it.item_id];
+    return st && st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
+  }).length;
+  const comPedido = itensCat.filter(it => {
+    const st = formState[it.item_id];
+    return st && (parseInt(st.qtd, 10) || 0) > 0;
+  }).length;
+
+  const pct = itensCat.length ? Math.round((comEstoque / itensCat.length) * 100) : 0;
+  document.getElementById("prog-count").innerText = `${comEstoque} / ${itensCat.length}`;
+  document.getElementById("prog-fill").style.width = `${pct}%`;
+  document.getElementById("prog-msg").innerText = comPedido > 0
+    ? `${comPedido} item(ns) para pedido`
+    : (comEstoque > 0 ? `${comEstoque} estoque(s) pronto(s) p/ atualizar` : "Preencha estoques ou pedido");
+}
+
+async function submitStockOnly() {
+  const solicitante = document.getElementById("solicitante-nome").value.trim();
+  if (solicitante.length < 3) {
+    alert("⚠️ Informe o nome completo do responsável antes de atualizar o estoque.");
+    document.getElementById("solicitante-nome").focus();
+    return;
+  }
+
+  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
+  const itensEnviar = [];
+
+  itensCat.forEach(it => {
+    const st = formState[it.item_id];
+    if (!st) return;
+    if (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0) {
+      itensEnviar.push({
+        item_id: it.item_id,
+        estoque_atual: parseInt(st.estoque, 10)
+      });
+    }
   });
 
-  const pct = pedCat.length ? Math.round((okCat.length / pedCat.length) * 100) : 0;
-  document.getElementById("prog-count").innerText = `${okCat.length} / ${pedCat.length}`;
-  document.getElementById("prog-fill").style.width = `${pct}%`;
-  document.getElementById("prog-msg").innerText = pedCat.length === 0
-    ? "Informe quantidades para pedir"
-    : (okCat.length === pedCat.length ? "✅ Pronto para enviar!" : "⚠️ Falta declarar estoque!");
+  if (itensEnviar.length === 0) {
+    alert("⚠️ Informe o Estoque Atual de pelo menos um item desta categoria para atualizar o inventário.");
+    return;
+  }
+
+  const catInfo = CAT_LABELS[activeCategory];
+  if (!confirm(`Confirmar ATUALIZAÇÃO DE ESTOQUE (sem pedido) de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nNenhum pedido de compra/entrega será gerado.`)) {
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-stock");
+  btn.disabled = true;
+  btn.innerText = "⏳ Atualizando estoque...";
+
+  try {
+    const res = await callAppsScript({
+      action: "submit_stock",
+      unidade_id: session.unidade_id,
+      senha: session.senha,
+      solicitante_nome: solicitante,
+      categoria: activeCategory,
+      itens: itensEnviar
+    });
+
+    if (!res.ok) {
+      alert("❌ " + (res.error || "Não foi possível atualizar o estoque."));
+      return;
+    }
+
+    itensCat.forEach(it => { delete formState[it.item_id]; });
+    renderItemsTable();
+    updateCountersAndProgress();
+
+    alert(`✅ Estoque semanal atualizado com sucesso!\n\nProtocolo de Inventário: ${res.inventario.protocolo}\nItens atualizados: ${res.inventario.qtd_itens}\n\nNão é necessário abrir 1Doc para atualização apenas de estoque.`);
+  } catch (err) {
+    alert("❌ Erro de comunicação: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📊 Atualizar Apenas Estoque (Sem Pedido)";
+  }
 }
 
 async function submitCurrentOrder() {
@@ -1004,12 +1090,12 @@ async function submitCurrentOrder() {
   }
 
   if (itensEnviar.length === 0) {
-    alert("⚠️ Informe uma Quantidade Pedida maior que zero para pelo menos um item da categoria atual.");
+    alert("⚠️ Informe uma Quantidade Pedida maior que zero para pelo menos um item. Se quiser apenas informar o estoque sem pedir, use o botão '📊 Atualizar Apenas Estoque'.");
     return;
   }
 
   const catInfo = CAT_LABELS[activeCategory];
-  if (!confirm(`Confirmar o envio do pedido de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nApós enviar, gere o PDF oficial para anexar no 1Doc.`)) {
+  if (!confirm(`Confirmar o envio do PEDIDO FORMAL de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nApós enviar, gere o PDF oficial para anexar no 1Doc.`)) {
     return;
   }
 
