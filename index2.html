@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Requisição e Inventário de Insumos • Secretaria Municipal de Saúde</title>
+<title>Requisição de Insumos e Materiais • Secretaria Municipal de Saúde</title>
 <style>
   :root {
     --bg: #1e1e1e;
@@ -76,7 +76,7 @@
   }
 
   .doc-tab-btn {
-    padding: 11px 12px;
+    padding: 10px 12px;
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--card);
@@ -260,36 +260,19 @@
   .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
 
   .controls button {
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 8px 13px;
+    padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 700;
     transition: 0.2s;
-  }
-
-  .controls button:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .controls button.btn-stock {
-    background: #252f3f;
-    border-color: var(--accent);
-    color: var(--accent-light);
-  }
-
-  .controls button.btn-stock:hover {
-    background: var(--accent);
-    color: #fff;
   }
 
   .controls button.btn-export {
@@ -432,10 +415,6 @@
     background: rgba(53, 132, 228, 0.09);
   }
 
-  table.edit-table tr.row-stock-only {
-    background: rgba(46, 194, 126, 0.06);
-  }
-
   table.edit-table td input {
     padding: 7px 9px;
     font-size: 13.5px;
@@ -462,29 +441,6 @@
     border-radius: 7px;
     font-size: 13px;
     margin-bottom: 12px;
-  }
-
-  .st-pill {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .st-pedido { background: rgba(245, 194, 17, 0.16); color: #ffe69c; border: 1px solid var(--warning); }
-  .st-estoque { background: rgba(53, 132, 228, 0.18); color: #a8c7fa; border: 1px solid var(--accent); }
-
-  .order-hist-card {
-    background: #23272e;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--warning);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 12px;
-  }
-  .order-hist-card.tipo-estoque {
-    border-left-color: var(--accent);
   }
 
   .modal-overlay {
@@ -562,18 +518,6 @@
     font-size: 13px;
     cursor: pointer;
   }
-
-  .btn-mini {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 11px;
-    font-weight: 700;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .btn-mini:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   .hidden { display: none !important; }
   #print-document { display: none; }
@@ -684,34 +628,34 @@
 <aside id="sidebar">
   <div class="brand">
     <h1>SIS-Insumos • Saúde</h1>
-    <p>Pedidos &amp; Inventário Semanal<br>Secretaria Municipal de Saúde</p>
+    <p>Requisição de Materiais de Consumo<br>Secretaria Municipal de Saúde</p>
   </div>
 
   <div class="doc-switcher">
-    <button id="tab-btn-LIMPEZA_ESCRITORIO" class="doc-tab-btn active" onclick="switchCategory('LIMPEZA_ESCRITORIO')">
-      <span>🧹 Limpeza e Escritório</span>
-      <span id="cnt-LIMPEZA_ESCRITORIO">0</span>
+    <button id="tab-btn-LIMPEZA" class="doc-tab-btn active" onclick="switchCategory('LIMPEZA')">
+      <span>🧹 Produtos de Limpeza</span>
+      <span id="cnt-LIMPEZA">0</span>
     </button>
     <button id="tab-btn-PAPEL_TONER" class="doc-tab-btn" onclick="switchCategory('PAPEL_TONER')">
       <span>🖨️ Papel Sulfite e Toner</span>
       <span id="cnt-PAPEL_TONER">0</span>
     </button>
-    <button id="tab-btn-MEUS_PEDIDOS" class="doc-tab-btn" onclick="openMyOrdersView()" style="border-color: var(--warning);">
-      <span>📋 Meus Pedidos / Status</span>
-      <span id="cnt-MEUS_PEDIDOS">🔍</span>
+    <button id="tab-btn-ESCRITORIO" class="doc-tab-btn" onclick="switchCategory('ESCRITORIO')">
+      <span>📎 Materiais de Escritório</span>
+      <span id="cnt-ESCRITORIO">0</span>
     </button>
   </div>
 
   <div class="progress-panel">
     <div class="progress-panel-header">
-      <span>ITENS COM ESTOQUE INFORMADO</span>
-      <span id="prog-count">0</span>
+      <span>ITENS COM ESTOQUE DECLARADO</span>
+      <span id="prog-count">0 / 0</span>
     </div>
     <div class="progress-bar-bg">
       <div class="progress-bar-fill" id="prog-fill"></div>
     </div>
     <div class="progress-status-text">
-      <span id="prog-msg">Informe estoques ou quantidades</span>
+      <span id="prog-msg">Selecione itens para pedir</span>
       <span>🔒 Auditoria</span>
     </div>
   </div>
@@ -722,18 +666,16 @@
       <div id="sb-unidade-nome">Não conectado</div>
       <div id="sb-unidade-id" style="font-size:11px; color:var(--muted);">—</div>
     </div>
-    <div class="info-pill" style="border-left-color: var(--success);">
-      <strong>📊 Atualização Semanal</strong>
-      Para informar apenas o estoque atual da semana (sem pedir material), preencha só a coluna <strong>Estoque Atual</strong> e clique em <em>Atualizar Estoque</em>.
-    </div>
     <div class="info-pill" style="border-left-color: var(--warning);">
-      <strong>📤 Pedido Formal (1Doc)</strong>
-      Preencha <strong>Estoque Atual</strong> + <strong>Qtd. Pedida</strong>, clique em <em>Enviar Pedido</em> e anexe o PDF A4 gerado no Memorando via <strong>1Doc</strong>.
+      <strong>Fluxo Obrigatório (1Doc)</strong>
+      1. Conte o saldo físico na prateleira.<br>
+      2. Envie o pedido da categoria.<br>
+      3. Salve o PDF A4 gerado.<br>
+      4. Anexe o PDF no Memorando via <strong>1Doc</strong>.
     </div>
   </div>
 
   <div class="sidebar-footer">
-    <button onclick="openMyOrdersView()">📋 Consultar Meus Pedidos</button>
     <button onclick="reprintLastOrder()">🖨️ Reimprimir Último PDF</button>
     <button class="btn-danger-soft" onclick="logout()">🚪 Sair / Trocar Unidade</button>
   </div>
@@ -743,70 +685,42 @@
   <header id="topbar">
     <div class="top-left">
       <button id="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
-      <span id="active-cat-badge" class="badge">🧹 LIMPEZA E ESCRITÓRIO</span>
+      <span id="active-cat-badge" class="badge">🧹 PRODUTOS DE LIMPEZA</span>
       <span id="top-unit-badge" class="badge-save">Aguardando Login</span>
     </div>
-    <div class="controls" id="topbar-form-controls">
-      <button class="btn-stock" id="btn-submit-stock" onclick="submitStockOnly()">📊 Atualizar Apenas Estoque (Sem Pedido)</button>
+    <div class="controls">
       <button class="btn-export" id="btn-submit-order" onclick="submitCurrentOrder()">📤 Enviar Pedido &amp; Gerar PDF (1Doc)</button>
-    </div>
-    <div class="controls hidden" id="topbar-orders-controls">
-      <button onclick="loadUnitOrders()">🔄 Atualizar Lista</button>
-      <button class="btn-export" onclick="switchCategory(lastFormCategory)">⬅ Voltar ao Formulário</button>
     </div>
   </header>
 
   <section id="workspace">
-    <!-- VISÃO 1: FORMULÁRIO DE PEDIDO / INVENTÁRIO -->
-    <div id="view-form">
-      <div class="section-card">
-        <div class="section-top">
-          <div class="section-title">👤 Identificação do Responsável na Unidade</div>
-          <span class="req-tag">Obrigatório (*)</span>
-        </div>
-        <div class="form-grid-2">
-          <div class="field-group">
-            <label>Nome Completo / Matrícula do Responsável *</label>
-            <input type="text" id="solicitante-nome" placeholder="Ex.: Maria Silva (Matr. 12345)" autocomplete="off">
-          </div>
-          <div class="field-group">
-            <label>Filtrar Item na Lista</label>
-            <input type="text" id="busca-item" placeholder="Digite para filtrar (ex.: Sulfite, Detergente, Caneta, Toner)..." oninput="renderItemsTable()">
-          </div>
-        </div>
+    <div class="section-card">
+      <div class="section-top">
+        <div class="section-title">👤 Identificação do Solicitante na Unidade</div>
+        <span class="req-tag">Obrigatório (*)</span>
       </div>
-
-      <div class="section-card mandatory">
-        <div class="section-top">
-          <div class="section-title" id="cat-card-title">🧹 Lista de Itens — Limpeza e Materiais de Escritório</div>
-          <span class="req-tag">Sem Copia e Cola</span>
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label>Nome Completo / Matrícula do Responsável *</label>
+          <input type="text" id="solicitante-nome" placeholder="Ex.: Maria Silva (Matr. 12345)" autocomplete="off">
         </div>
-        <div class="alert-box">
-          <strong>Dois modos de uso:</strong><br>
-          • <strong>Atualização Semanal de Estoque (sem pedido):</strong> Preencha apenas a coluna <em>Estoque Atual</em> dos itens conferidos e clique em <strong>📊 Atualizar Apenas Estoque</strong>.<br>
-          • <strong>Requisição de Material (1Doc):</strong> Preencha <em>Estoque Atual</em> (obrigatório, digite <code>0</code> se acabou) + <em>Qtd. Pedida</em> e clique em <strong>📤 Enviar Pedido &amp; Gerar PDF</strong>.
-        </div>
-        <div class="table-wrap" id="items-table-wrap">
-          <p style="color:var(--muted); font-size:13px;">Faça login para carregar o catálogo oficial.</p>
+        <div class="field-group">
+          <label>Filtrar Item na Lista</label>
+          <input type="text" id="busca-item" placeholder="Digite para filtrar (ex.: Sulfite, Detergente, Toner)..." oninput="renderItemsTable()">
         </div>
       </div>
     </div>
 
-    <!-- VISÃO 2: HISTÓRICO E STATUS DOS PEDIDOS DA UNIDADE -->
-    <div id="view-orders" class="hidden">
-      <div class="section-card">
-        <div class="section-top">
-          <div class="section-title">📋 Histórico e Status das Solicitações da Unidade</div>
-          <span class="req-tag" id="orders-unit-tag">—</span>
-        </div>
-        <div class="alert-box" style="border-color: var(--accent); color: #dce6f5; background: rgba(53,132,228,0.12);">
-          <strong>Acompanhamento do Fluxo:</strong><br>
-          1. Todo pedido enviado aqui fica registrado com status <strong>Aguardando Protocolo / Entrega</strong> até que a unidade anexe o PDF no <strong>1Doc</strong> e a Secretaria conclua a separação e entrega.<br>
-          2. Você pode clicar em <strong>🖨️ Reimprimir PDF (1Doc)</strong> em qualquer pedido listado abaixo caso precise gerar o documento novamente.
-        </div>
-        <div id="unit-orders-list">
-          <p style="color:var(--muted); font-size:13px;">Carregando solicitações da unidade...</p>
-        </div>
+    <div class="section-card mandatory">
+      <div class="section-top">
+        <div class="section-title" id="cat-card-title">🧹 Lista de Itens — Produtos de Limpeza</div>
+        <span class="req-tag">Sem Copia e Cola</span>
+      </div>
+      <div class="alert-box">
+        <strong>Regra de Auditoria:</strong> Os pedidos de <strong>Limpeza</strong>, <strong>Papel/Toner</strong> e <strong>Escritório</strong> são enviados de forma <strong>independente</strong>. Para cada item com <em>Quantidade Pedida &gt; 0</em>, é obrigatório digitar manualmente o <strong>Estoque Atual</strong> existente na unidade (digite <code>0</code> se acabou).
+      </div>
+      <div class="table-wrap" id="items-table-wrap">
+        <p style="color:var(--muted); font-size:13px;">Faça login para carregar o catálogo oficial.</p>
       </div>
     </div>
   </section>
@@ -838,7 +752,7 @@
   </div>
 </div>
 
-<!-- MODAL DE SUCESSO (PEDIDO) -->
+<!-- MODAL DE SUCESSO -->
 <div id="success-modal" class="modal-overlay">
   <div class="modal-content" style="border-color: var(--success);">
     <div class="modal-header">
@@ -865,17 +779,16 @@ const PREFEITURA_NOME = "PREFEITURA MUNICIPAL DE ATIBAIA";
 const SECRETARIA_NOME = "SECRETARIA MUNICIPAL DE SAÚDE";
 
 const CAT_LABELS = {
-  LIMPEZA_ESCRITORIO: { icon: "🧹", nome: "Limpeza e Materiais de Escritório", setor: "Almoxarifado / Limpeza e Expediente" },
-  PAPEL_TONER: { icon: "🖨️", nome: "Papel Sulfite e Toner", setor: "Setor de TI / Insumos de Impressão" }
+  LIMPEZA: { icon: "🧹", nome: "Produtos de Limpeza", setor: "Setor de Limpeza / Almoxarifado" },
+  PAPEL_TONER: { icon: "🖨️", nome: "Papel Sulfite e Toner", setor: "Setor de TI / Insumos de Impressão" },
+  ESCRITORIO: { icon: "📎", nome: "Materiais de Escritório", setor: "Almoxarifado / Expediente" }
 };
 
 let session = { unidade_id: "", senha: "", unidade_nome: "", unidade_tipo: "" };
 let catalogo = [];
-let activeCategory = "LIMPEZA_ESCRITORIO";
-let lastFormCategory = "LIMPEZA_ESCRITORIO";
+let activeCategory = "LIMPEZA";
 let formState = {};
 let lastOrderData = null;
-let unitOrdersCache = [];
 
 async function callAppsScript(payload) {
   if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("COLE_AQUI")) {
@@ -921,10 +834,9 @@ async function handleLoginSubmit(ev) {
     document.getElementById("sb-unidade-nome").innerText = session.unidade_nome;
     document.getElementById("sb-unidade-id").innerText = "Código: " + session.unidade_id;
     document.getElementById("top-unit-badge").innerText = "✓ " + session.unidade_nome;
-    document.getElementById("orders-unit-tag").innerText = session.unidade_nome;
     document.getElementById("login-modal").classList.remove("open");
 
-    switchCategory("LIMPEZA_ESCRITORIO");
+    switchCategory("LIMPEZA");
   } catch (err) {
     errEl.innerText = "Erro de conexão: " + err.message;
     errEl.classList.remove("hidden");
@@ -939,23 +851,12 @@ function logout() {
   location.reload();
 }
 
-function setActiveSidebarTab(tabKey) {
-  ["LIMPEZA_ESCRITORIO", "PAPEL_TONER", "MEUS_PEDIDOS"].forEach(k => {
-    const b = document.getElementById("tab-btn-" + k);
-    if (b) b.classList.toggle("active", k === tabKey);
-  });
-}
-
 function switchCategory(cat) {
   activeCategory = cat;
-  lastFormCategory = cat;
-  setActiveSidebarTab(cat);
-
-  document.getElementById("view-form").classList.remove("hidden");
-  document.getElementById("view-orders").classList.add("hidden");
-  document.getElementById("topbar-form-controls").classList.remove("hidden");
-  document.getElementById("topbar-orders-controls").classList.add("hidden");
-
+  Object.keys(CAT_LABELS).forEach(k => {
+    const b = document.getElementById("tab-btn-" + k);
+    if (b) b.classList.toggle("active", k === cat);
+  });
   const info = CAT_LABELS[cat];
   document.getElementById("active-cat-badge").innerText = `${info.icon} ${info.nome.toUpperCase()}`;
   document.getElementById("cat-card-title").innerText = `${info.icon} Lista de Itens — ${info.nome}`;
@@ -963,104 +864,6 @@ function switchCategory(cat) {
   renderItemsTable();
   updateCountersAndProgress();
   if (window.innerWidth <= 920) document.getElementById("sidebar").classList.remove("open");
-}
-
-function openMyOrdersView() {
-  if (!session.unidade_id) return;
-  setActiveSidebarTab("MEUS_PEDIDOS");
-
-  document.getElementById("view-form").classList.add("hidden");
-  document.getElementById("view-orders").classList.remove("hidden");
-  document.getElementById("topbar-form-controls").classList.add("hidden");
-  document.getElementById("topbar-orders-controls").classList.remove("hidden");
-  document.getElementById("active-cat-badge").innerText = "📋 MEUS PEDIDOS / STATUS";
-
-  if (window.innerWidth <= 920) document.getElementById("sidebar").classList.remove("open");
-  loadUnitOrders();
-}
-
-async function loadUnitOrders() {
-  const listEl = document.getElementById("unit-orders-list");
-  listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">⏳ Buscando solicitações da unidade ${escapeHtml(session.unidade_nome)}...</p>`;
-
-  try {
-    const res = await callAppsScript({
-      action: "unit_orders",
-      unidade_id: session.unidade_id,
-      senha: session.senha
-    });
-    if (!res.ok) {
-      listEl.innerHTML = `<div class="alert-err">${escapeHtml(res.error || "Não foi possível carregar os pedidos.")}</div>`;
-      return;
-    }
-
-    unitOrdersCache = res.pedidos || [];
-    document.getElementById("cnt-MEUS_PEDIDOS").innerText = unitOrdersCache.length;
-
-    if (unitOrdersCache.length === 0) {
-      listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">Nenhuma solicitação ou inventário registrado para esta unidade ainda.</p>`;
-      return;
-    }
-
-    listEl.innerHTML = unitOrdersCache.map((p, idx) => {
-      const isEstoque = p.tipo_registro === "ESTOQUE";
-      const catInfo = CAT_LABELS[p.categoria] || { icon: "📦", nome: p.categoria };
-      const stPill = isEstoque
-        ? `<span class="st-pill st-estoque">📊 Inventário Semanal Registrado</span>`
-        : `<span class="st-pill st-pedido">📤 Pedido Enviado • Anexar PDF no 1Doc</span>`;
-
-      const itensRows = (p.itens || []).map(it => `
-        <tr>
-          <td style="font-family:monospace; color:var(--muted);">${escapeHtml(it.item_id)}</td>
-          <td>${escapeHtml(it.descricao)}</td>
-          <td style="text-align:center;">${escapeHtml(it.unidade_medida)}</td>
-          <td style="text-align:center;"><strong>${it.estoque_atual}</strong></td>
-          <td style="text-align:center;"><strong>${isEstoque ? '—' : it.qtd_pedida}</strong></td>
-        </tr>
-      `).join("");
-
-      return `
-        <div class="order-hist-card ${isEstoque ? 'tipo-estoque' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <div>
-              <strong style="font-size:15px; color:#fff;">${escapeHtml(p.protocolo)}</strong>
-              <span style="font-size:12px; color:var(--accent-light); font-weight:700; margin-left:8px;">${catInfo.icon} ${escapeHtml(catInfo.nome)}</span>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-                Data/Hora: <strong>${escapeHtml(formatarDataBR(p.data_hora_envio))}</strong> • Responsável: ${escapeHtml(p.solicitante_nome)}
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              ${stPill}
-              ${!isEstoque ? `<button type="button" class="btn-mini" onclick="reprintOrderByIndex(${idx})">🖨️ Reimprimir PDF (1Doc)</button>` : ''}
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="edit-table">
-              <thead>
-                <tr>
-                  <th style="width:90px;">Código</th>
-                  <th>Item</th>
-                  <th style="width:80px; text-align:center;">Unid.</th>
-                  <th style="width:110px; text-align:center;">Est. Informado</th>
-                  <th style="width:110px; text-align:center;">Qtd. Pedida</th>
-                </tr>
-              </thead>
-              <tbody>${itensRows}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }).join("");
-  } catch (err) {
-    listEl.innerHTML = `<div class="alert-err">Erro de conexão: ${escapeHtml(err.message)}</div>`;
-  }
-}
-
-function reprintOrderByIndex(idx) {
-  const p = unitOrdersCache[idx];
-  if (!p) return;
-  lastOrderData = p;
-  printLastGeneratedPDF();
 }
 
 function renderItemsTable() {
@@ -1080,11 +883,10 @@ function renderItemsTable() {
     const st = formState[it.item_id] || { estoque: "", qtd: "" };
     const qtdNum = parseInt(st.qtd, 10) || 0;
     const estValido = st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
-    const estClass = qtdNum > 0 ? (estValido ? "inp-ok" : "inp-error") : (estValido ? "inp-ok" : "");
-    const rowClass = qtdNum > 0 ? "row-requested" : (estValido ? "row-stock-only" : "");
+    const estClass = qtdNum > 0 ? (estValido ? "inp-ok" : "inp-error") : "";
 
     return `
-      <tr class="${rowClass}" id="row-${it.item_id}">
+      <tr class="${qtdNum > 0 ? 'row-requested' : ''}" id="row-${it.item_id}">
         <td style="width:95px; color:var(--muted); font-family:monospace; font-size:12px;">${escapeHtml(it.item_id)}</td>
         <td><strong>${escapeHtml(it.descricao)}</strong></td>
         <td style="width:95px; text-align:center; color:#cfcfcf;">${escapeHtml(it.unidade_medida)}</td>
@@ -1115,7 +917,7 @@ function renderItemsTable() {
           <th>Descrição do Insumo</th>
           <th style="text-align:center;">Unid.</th>
           <th style="text-align:center;">Estoque Atual *</th>
-          <th style="text-align:center;">Qtd. Pedida (Opcional p/ Inventário)</th>
+          <th style="text-align:center;">Qtd. Pedida</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -1133,12 +935,9 @@ function onFieldChange(itemId, field, value) {
 
   const row = document.getElementById("row-" + itemId);
   const estInp = document.getElementById("est-" + itemId);
-  if (row) {
-    row.classList.toggle("row-requested", qtdNum > 0);
-    row.classList.toggle("row-stock-only", qtdNum === 0 && estValido);
-  }
+  if (row) row.classList.toggle("row-requested", qtdNum > 0);
   if (estInp) {
-    estInp.classList.toggle("inp-ok", estValido);
+    estInp.classList.toggle("inp-ok", qtdNum > 0 && estValido);
     estInp.classList.toggle("inp-error", qtdNum > 0 && !estValido);
   }
   updateCountersAndProgress();
@@ -1149,92 +948,24 @@ function updateCountersAndProgress() {
     const count = catalogo.filter(it => {
       if (it.categoria !== cat) return false;
       const st = formState[it.item_id];
-      return st && ((parseInt(st.qtd, 10) || 0) > 0 || (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10))));
+      return st && (parseInt(st.qtd, 10) || 0) > 0;
     }).length;
     const el = document.getElementById("cnt-" + cat);
     if (el) el.innerText = count;
   });
 
-  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
-  const comEstoque = itensCat.filter(it => {
-    const st = formState[it.item_id];
-    return st && st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
-  }).length;
-  const comPedido = itensCat.filter(it => {
-    const st = formState[it.item_id];
-    return st && (parseInt(st.qtd, 10) || 0) > 0;
-  }).length;
-
-  const pct = itensCat.length ? Math.round((comEstoque / itensCat.length) * 100) : 0;
-  document.getElementById("prog-count").innerText = `${comEstoque} / ${itensCat.length}`;
-  document.getElementById("prog-fill").style.width = `${pct}%`;
-  document.getElementById("prog-msg").innerText = comPedido > 0
-    ? `${comPedido} item(ns) para pedido`
-    : (comEstoque > 0 ? `${comEstoque} estoque(s) pronto(s) p/ atualizar` : "Preencha estoques ou pedido");
-}
-
-async function submitStockOnly() {
-  const solicitante = document.getElementById("solicitante-nome").value.trim();
-  if (solicitante.length < 3) {
-    alert("⚠️ Informe o nome completo do responsável antes de atualizar o estoque.");
-    document.getElementById("solicitante-nome").focus();
-    return;
-  }
-
-  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
-  const itensEnviar = [];
-
-  itensCat.forEach(it => {
-    const st = formState[it.item_id];
-    if (!st) return;
-    if (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0) {
-      itensEnviar.push({
-        item_id: it.item_id,
-        estoque_atual: parseInt(st.estoque, 10)
-      });
-    }
+  const pedCat = catalogo.filter(it => it.categoria === activeCategory && formState[it.item_id] && (parseInt(formState[it.item_id].qtd, 10) || 0) > 0);
+  const okCat = pedCat.filter(it => {
+    const e = formState[it.item_id].estoque;
+    return e !== "" && !isNaN(parseInt(e, 10)) && parseInt(e, 10) >= 0;
   });
 
-  if (itensEnviar.length === 0) {
-    alert("⚠️ Informe o Estoque Atual de pelo menos um item desta categoria para atualizar o inventário.");
-    return;
-  }
-
-  const catInfo = CAT_LABELS[activeCategory];
-  if (!confirm(`Confirmar ATUALIZAÇÃO DE ESTOQUE (sem pedido) de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nNenhum pedido de compra/entrega será gerado.`)) {
-    return;
-  }
-
-  const btn = document.getElementById("btn-submit-stock");
-  btn.disabled = true;
-  btn.innerText = "⏳ Atualizando estoque...";
-
-  try {
-    const res = await callAppsScript({
-      action: "submit_stock",
-      unidade_id: session.unidade_id,
-      senha: session.senha,
-      solicitante_nome: solicitante,
-      categoria: activeCategory,
-      itens: itensEnviar
-    });
-
-    if (!res.ok) {
-      alert("❌ " + (res.error || "Não foi possível atualizar o estoque."));
-      return;
-    }
-
-    itensCat.forEach(it => { delete formState[it.item_id]; });
-    renderItemsTable();
-    updateCountersAndProgress();
-
-    alert(`✅ Estoque semanal atualizado com sucesso!\n\nProtocolo de Inventário: ${res.inventario.protocolo}\nItens atualizados: ${res.inventario.qtd_itens}\n\nNão é necessário abrir 1Doc para atualização apenas de estoque.`);
-  } catch (err) {
-    alert("❌ Erro de comunicação: " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerText = "📊 Atualizar Apenas Estoque (Sem Pedido)";
-  }
+  const pct = pedCat.length ? Math.round((okCat.length / pedCat.length) * 100) : 0;
+  document.getElementById("prog-count").innerText = `${okCat.length} / ${pedCat.length}`;
+  document.getElementById("prog-fill").style.width = `${pct}%`;
+  document.getElementById("prog-msg").innerText = pedCat.length === 0
+    ? "Informe quantidades para pedir"
+    : (okCat.length === pedCat.length ? "✅ Pronto para enviar!" : "⚠️ Falta declarar estoque!");
 }
 
 async function submitCurrentOrder() {
@@ -1273,12 +1004,12 @@ async function submitCurrentOrder() {
   }
 
   if (itensEnviar.length === 0) {
-    alert("⚠️ Informe uma Quantidade Pedida maior que zero para pelo menos um item. Se quiser apenas informar o estoque sem pedir, use o botão '📊 Atualizar Apenas Estoque'.");
+    alert("⚠️ Informe uma Quantidade Pedida maior que zero para pelo menos um item da categoria atual.");
     return;
   }
 
   const catInfo = CAT_LABELS[activeCategory];
-  if (!confirm(`Confirmar o envio do PEDIDO FORMAL de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nApós enviar, gere o PDF oficial para anexar no 1Doc.`)) {
+  if (!confirm(`Confirmar o envio do pedido de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nApós enviar, gere o PDF oficial para anexar no 1Doc.`)) {
     return;
   }
 
@@ -1324,7 +1055,7 @@ async function reprintLastOrder() {
       action: "last_order",
       unidade_id: session.unidade_id,
       senha: session.senha,
-      categoria: lastFormCategory
+      categoria: activeCategory
     });
     if (!res.ok) {
       alert("ℹ️ " + (res.error || "Nenhum pedido anterior encontrado."));
