@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Requisição e Inventário de Insumos • Secretaria Municipal de Saúde</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --panel: #2a2a2a;
+    --card: #333333;
+    --input-bg: #1a1a1a;
+    --text: #f0f0f0;
+    --muted: #aaaaaa;
+    --accent: #3584e4;
+    --accent-light: #62a0ea;
+    --success: #2ec27e;
+    --warning: #f5c211;
+    --danger: #e01b24;
+    --border: #444444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #sidebar {
+    width: 315px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    z-index: 50;
+  }
+
+  .brand {
+    padding: 18px;
+    border-bottom: 1px solid var(--border);
+    background: #242424;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+    color: var(--accent-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .brand p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  .doc-switcher {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #222222;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .doc-tab-btn {
+    padding: 11px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .doc-tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent-light);
+    color: #fff;
+  }
+
+  .progress-panel {
+    padding: 12px 14px;
+    background: #20252b;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-light);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #141414;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .progress-status-text {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .unit-info-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    font-size: 12.5px;
+    color: #d8d8d8;
+    line-height: 1.55;
+  }
+
+  .info-pill {
+    background: #222831;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 7px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .info-pill strong {
+    color: var(--accent-light);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-footer {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: #222222;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-footer button {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .sidebar-footer button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .sidebar-footer button.btn-danger-soft {
+    border-color: #6b2b2b;
+    color: #ff9b9b;
+  }
+
+  .sidebar-footer button.btn-danger-soft:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 0;
+  }
+
+  #topbar {
+    min-height: 58px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 22px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #menu-toggle {
+    display: none;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .badge {
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .badge-save {
+    background: rgba(46, 194, 126, 0.14);
+    color: #8ff0a4;
+    border: 1px solid var(--success);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .controls button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: 0.2s;
+  }
+
+  .controls button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .controls button.btn-stock {
+    background: #252f3f;
+    border-color: var(--accent);
+    color: var(--accent-light);
+  }
+
+  .controls button.btn-stock:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .controls button.btn-export {
+    background: #1f3d2d;
+    border-color: var(--success);
+    color: #8ff0a4;
+  }
+
+  .controls button.btn-export:hover {
+    background: var(--success);
+    color: #000;
+  }
+
+  #workspace {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 34px 60px;
+    max-width: 1160px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 9px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+
+  .section-card.mandatory {
+    border-left-color: var(--warning);
+  }
+
+  .section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .req-tag {
+    font-size: 10.5px;
+    background: rgba(245, 194, 17, 0.16);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    padding: 2px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #d0d0d0;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="number"] {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent-light);
+  }
+
+  input.inp-error {
+    border-color: var(--danger) !important;
+    background: rgba(224, 27, 36, 0.12);
+  }
+
+  input.inp-ok {
+    border-color: var(--success) !important;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+
+  table.edit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.edit-table th {
+    background: #22262c;
+    color: var(--accent-light);
+    text-align: left;
+    padding: 10px;
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    text-transform: uppercase;
+  }
+
+  table.edit-table td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.edit-table tr.row-requested {
+    background: rgba(53, 132, 228, 0.09);
+  }
+
+  table.edit-table tr.row-stock-only {
+    background: rgba(46, 194, 126, 0.06);
+  }
+
+  table.edit-table td input {
+    padding: 7px 9px;
+    font-size: 13.5px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .alert-box {
+    background: rgba(245, 194, 17, 0.12);
+    border: 1px solid var(--warning);
+    border-radius: 7px;
+    padding: 11px 14px;
+    font-size: 12.8px;
+    color: #ffe69c;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .alert-err {
+    background: rgba(224, 27, 36, 0.15);
+    border: 1px solid var(--danger);
+    color: #ff9b9b;
+    padding: 10px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .st-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .st-pedido { background: rgba(245, 194, 17, 0.16); color: #ffe69c; border: 1px solid var(--warning); }
+  .st-estoque { background: rgba(53, 132, 228, 0.18); color: #a8c7fa; border: 1px solid var(--accent); }
+
+  .order-hist-card {
+    background: #23272e;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--warning);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .order-hist-card.tipo-estoque {
+    border-left-color: var(--accent);
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.86);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-content {
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 26px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-header h3 {
+    color: var(--accent-light);
+    font-size: 17px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-primary:hover { filter: brightness(1.12); }
+
+  .btn-success {
+    background: var(--success);
+    color: #000;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .btn-mini {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-mini:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .hidden { display: none !important; }
+  #print-document { display: none; }
+
+  @media (max-width: 920px) {
+    #sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      transform: translateX(-100%);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #menu-toggle { display: inline-block; }
+    #workspace { padding: 16px 14px 50px; }
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 0;
+      @top-left { content: none; }
+      @top-center { content: none; }
+      @top-right { content: none; }
+      @bottom-left { content: none; }
+      @bottom-center { content: none; }
+      @bottom-right { content: none; }
+    }
+    body {
+      display: block;
+      height: auto;
+      overflow: visible;
+      background: #ffffff;
+      color: #000000;
+    }
+    #sidebar, #topbar, #workspace, .modal-overlay {
+      display: none !important;
+    }
+    #print-document {
+      display: block !important;
+      padding: 14mm 15mm;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #000;
+      font-size: 10.5pt;
+      line-height: 1.45;
+    }
+    .p-header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .p-header h1 { font-size: 13.5pt; text-transform: uppercase; margin-bottom: 3px; }
+    .p-header h2 { font-size: 11.5pt; font-weight: 700; }
+    .p-meta-box {
+      border: 1px solid #333;
+      background: #f4f4f4;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 10pt;
+    }
+    .p-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+    }
+    table.p-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 9.5pt;
+    }
+    table.p-table th, table.p-table td {
+      border: 1px solid #333;
+      padding: 6px 7px;
+      text-align: left;
+    }
+    table.p-table th { background: #e6e6e6; text-transform: uppercase; font-size: 8.8pt; }
+    table.p-table td.num, table.p-table th.num { text-align: center; }
+    .p-decl {
+      margin-top: 16px;
+      padding: 8px 10px;
+      border: 1px dashed #444;
+      font-size: 9.2pt;
+      text-align: justify;
+    }
+    table.p-sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 36px;
+      page-break-inside: avoid;
+    }
+    table.p-sig-table td {
+      width: 50%;
+      border: none;
+      padding: 26px 18px 8px;
+      text-align: center;
+      vertical-align: bottom;
+    }
+    .p-sig-line {
+      border-top: 1px solid #000;
+      padding-top: 5px;
+      font-size: 9.5pt;
+    }
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand">
+    <h1>SIS-Insumos • Saúde</h1>
+    <p>Pedidos &amp; Inventário Semanal<br>Secretaria Municipal de Saúde</p>
+  </div>
+
+  <div class="doc-switcher">
+    <button id="tab-btn-LIMPEZA_ESCRITORIO" class="doc-tab-btn active" onclick="switchCategory('LIMPEZA_ESCRITORIO')">
+      <span>🧹 Limpeza e Escritório</span>
+      <span id="cnt-LIMPEZA_ESCRITORIO">0</span>
+    </button>
+    <button id="tab-btn-PAPEL_TONER" class="doc-tab-btn" onclick="switchCategory('PAPEL_TONER')">
+      <span>🖨️ Papel Sulfite e Toner</span>
+      <span id="cnt-PAPEL_TONER">0</span>
+    </button>
+    <button id="tab-btn-MEUS_PEDIDOS" class="doc-tab-btn" onclick="openMyOrdersView()" style="border-color: var(--warning);">
+      <span>📋 Meus Pedidos / Status</span>
+      <span id="cnt-MEUS_PEDIDOS">🔍</span>
+    </button>
+  </div>
+
+  <div class="progress-panel">
+    <div class="progress-panel-header">
+      <span>ITENS COM ESTOQUE INFORMADO</span>
+      <span id="prog-count">0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-fill"></div>
+    </div>
+    <div class="progress-status-text">
+      <span id="prog-msg">Informe estoques ou quantidades</span>
+      <span>🔒 Auditoria</span>
+    </div>
+  </div>
+
+  <div class="unit-info-box">
+    <div class="info-pill">
+      <strong>Unidade Autenticada</strong>
+      <div id="sb-unidade-nome">Não conectado</div>
+      <div id="sb-unidade-id" style="font-size:11px; color:var(--muted);">—</div>
+    </div>
+    <div class="info-pill" style="border-left-color: var(--success);">
+      <strong>📊 Atualização Semanal</strong>
+      Para informar apenas o estoque atual da semana (sem pedir material), preencha só a coluna <strong>Estoque Atual</strong> e clique em <em>Atualizar Estoque</em>.
+    </div>
+    <div class="info-pill" style="border-left-color: var(--warning);">
+      <strong>📤 Pedido Formal (1Doc)</strong>
+      Preencha <strong>Estoque Atual</strong> + <strong>Qtd. Pedida</strong>, clique em <em>Enviar Pedido</em> e anexe o PDF A4 gerado no Memorando via <strong>1Doc</strong>.
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <button onclick="openMyOrdersView()">📋 Consultar Meus Pedidos</button>
+    <button onclick="reprintLastOrder()">🖨️ Reimprimir Último PDF</button>
+    <button class="btn-danger-soft" onclick="logout()">🚪 Sair / Trocar Unidade</button>
+  </div>
+</aside>
+
+<main id="main">
+  <header id="topbar">
+    <div class="top-left">
+      <button id="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
+      <span id="active-cat-badge" class="badge">🧹 LIMPEZA E ESCRITÓRIO</span>
+      <span id="top-unit-badge" class="badge-save">Aguardando Login</span>
+    </div>
+    <div class="controls" id="topbar-form-controls">
+      <button class="btn-stock" id="btn-submit-stock" onclick="submitStockOnly()">📊 Atualizar Apenas Estoque (Sem Pedido)</button>
+      <button class="btn-export" id="btn-submit-order" onclick="submitCurrentOrder()">📤 Enviar Pedido &amp; Gerar PDF (1Doc)</button>
+    </div>
+    <div class="controls hidden" id="topbar-orders-controls">
+      <button onclick="loadUnitOrders()">🔄 Atualizar Lista</button>
+      <button class="btn-export" onclick="switchCategory(lastFormCategory)">⬅ Voltar ao Formulário</button>
+    </div>
+  </header>
+
+  <section id="workspace">
+    <!-- VISÃO 1: FORMULÁRIO DE PEDIDO / INVENTÁRIO -->
+    <div id="view-form">
+      <div class="section-card">
+        <div class="section-top">
+          <div class="section-title">👤 Identificação do Responsável na Unidade</div>
+          <span class="req-tag">Obrigatório (*)</span>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>Nome Completo / Matrícula do Responsável *</label>
+            <input type="text" id="solicitante-nome" placeholder="Ex.: Maria Silva (Matr. 12345)" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label>Filtrar Item na Lista</label>
+            <input type="text" id="busca-item" placeholder="Digite para filtrar (ex.: Sulfite, Detergente, Caneta, Toner)..." oninput="renderItemsTable()">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card mandatory">
+        <div class="section-top">
+          <div class="section-title" id="cat-card-title">🧹 Lista de Itens — Limpeza e Materiais de Escritório</div>
+          <span class="req-tag">Sem Copia e Cola</span>
+        </div>
+        <div class="alert-box">
+          <strong>Dois modos de uso:</strong><br>
+          • <strong>Atualização Semanal de Estoque (sem pedido):</strong> Preencha apenas a coluna <em>Estoque Atual</em> dos itens conferidos e clique em <strong>📊 Atualizar Apenas Estoque</strong>.<br>
+          • <strong>Requisição de Material (1Doc):</strong> Preencha <em>Estoque Atual</em> (obrigatório, digite <code>0</code> se acabou) + <em>Qtd. Pedida</em> e clique em <strong>📤 Enviar Pedido &amp; Gerar PDF</strong>.
+        </div>
+        <div class="table-wrap" id="items-table-wrap">
+          <p style="color:var(--muted); font-size:13px;">Faça login para carregar o catálogo oficial.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISÃO 2: HISTÓRICO E STATUS DOS PEDIDOS DA UNIDADE -->
+    <div id="view-orders" class="hidden">
+      <div class="section-card">
+        <div class="section-top">
+          <div class="section-title">📋 Histórico e Status das Solicitações da Unidade</div>
+          <span class="req-tag" id="orders-unit-tag">—</span>
+        </div>
+        <div class="alert-box" style="border-color: var(--accent); color: #dce6f5; background: rgba(53,132,228,0.12);">
+          <strong>Acompanhamento do Fluxo:</strong><br>
+          1. Todo pedido enviado aqui fica registrado com status <strong>Aguardando Protocolo / Entrega</strong> até que a unidade anexe o PDF no <strong>1Doc</strong> e a Secretaria conclua a separação e entrega.<br>
+          2. Você pode clicar em <strong>🖨️ Reimprimir PDF (1Doc)</strong> em qualquer pedido listado abaixo caso precise gerar o documento novamente.
+        </div>
+        <div id="unit-orders-list">
+          <p style="color:var(--muted); font-size:13px;">Carregando solicitações da unidade...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="print-document"></section>
+</main>
+
+<!-- MODAL DE LOGIN -->
+<div id="login-modal" class="modal-overlay open">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🔐 Acesso da Unidade de Saúde</h3>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.5;">
+      Informe o código e a senha fornecidos pela Secretaria Municipal de Saúde. A autenticação ocorre diretamente nos servidores seguros do Google.
+    </p>
+    <div id="login-error" class="alert-err hidden"></div>
+    <form onsubmit="handleLoginSubmit(event)">
+      <div class="field-group" style="margin-bottom:12px;">
+        <label>Código da Unidade *</label>
+        <input type="text" id="login-unidade" required placeholder="Ex.: UBS_CENTRO" autocomplete="off" style="text-transform:uppercase;">
+      </div>
+      <div class="field-group" style="margin-bottom:16px;">
+        <label>Senha da Unidade *</label>
+        <input type="password" id="login-senha" required placeholder="Digite a senha" autocomplete="off">
+      </div>
+      <button type="submit" id="btn-login" class="btn-primary">🔓 Entrar e Carregar Catálogo</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DE SUCESSO (PEDIDO) -->
+<div id="success-modal" class="modal-overlay">
+  <div class="modal-content" style="border-color: var(--success);">
+    <div class="modal-header">
+      <h3 style="color: var(--success);">✅ Pedido Registrado com Sucesso!</h3>
+    </div>
+    <p style="font-size:13.5px; color:#e6e6e6; line-height:1.55; margin-bottom:14px;">
+      Seu pedido foi gravado na nuvem da Secretaria. Agora gere o PDF oficial e anexe-o ao Memorando no <strong>1Doc</strong> para o setor responsável.
+    </p>
+    <div style="background:#20252b; border:1px solid var(--success); border-radius:8px; padding:14px; margin-bottom:16px; text-align:center;">
+      <div style="font-size:11.5px; color:var(--muted); text-transform:uppercase;">Protocolo Oficial</div>
+      <div id="modal-protocolo" style="font-size:24px; font-weight:800; color:#8ff0a4; letter-spacing:1px; margin-top:3px;">—</div>
+      <div id="modal-data" style="font-size:12px; color:var(--muted); margin-top:4px;">—</div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="btn-secondary" onclick="closeSuccessModal()">Fechar</button>
+      <button type="button" class="btn-success" onclick="printLastGeneratedPDF()">🖨️ Imprimir / Salvar PDF A4 (1Doc)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHyrdTtS2t4bGWbAgKSLeIACkYYHQwOBDIBNSZ_rn4V9C7ZtVDEdSD-4fgPdOQXpAC/exec";
+const PREFEITURA_NOME = "PREFEITURA MUNICIPAL DE ATIBAIA";
+const SECRETARIA_NOME = "SECRETARIA MUNICIPAL DE SAÚDE";
+
+const CAT_LABELS = {
+  LIMPEZA_ESCRITORIO: { icon: "🧹", nome: "Limpeza e Materiais de Escritório", setor: "Almoxarifado / Limpeza e Expediente" },
+  PAPEL_TONER: { icon: "🖨️", nome: "Papel Sulfite e Toner", setor: "Setor de TI / Insumos de Impressão" }
+};
+
+let session = { unidade_id: "", senha: "", unidade_nome: "", unidade_tipo: "" };
+let catalogo = [];
+let activeCategory = "LIMPEZA_ESCRITORIO";
+let lastFormCategory = "LIMPEZA_ESCRITORIO";
+let formState = {};
+let lastOrderData = null;
+let unitOrdersCache = [];
+
+async function callAppsScript(payload) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("COLE_AQUI")) {
+    throw new Error("URL do Google Apps Script não configurada no arquivo index.html.");
+  }
+  const resp = await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await resp.json();
+}
+
+async function handleLoginSubmit(ev) {
+  ev.preventDefault();
+  const errEl = document.getElementById("login-error");
+  const btn = document.getElementById("btn-login");
+  errEl.classList.add("hidden");
+
+  const unidade_id = document.getElementById("login-unidade").value.trim().toUpperCase();
+  const senha = document.getElementById("login-senha").value;
+
+  btn.disabled = true;
+  btn.innerText = "⏳ Autenticando no servidor Google...";
+
+  try {
+    const res = await callAppsScript({ action: "login", unidade_id, senha });
+    if (!res.ok) {
+      errEl.innerText = res.error || "Falha na autenticação.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    session = {
+      unidade_id: res.unidade.id,
+      senha: senha,
+      unidade_nome: res.unidade.nome,
+      unidade_tipo: res.unidade.tipo
+    };
+    catalogo = res.catalogo || [];
+    formState = {};
+
+    document.getElementById("sb-unidade-nome").innerText = session.unidade_nome;
+    document.getElementById("sb-unidade-id").innerText = "Código: " + session.unidade_id;
+    document.getElementById("top-unit-badge").innerText = "✓ " + session.unidade_nome;
+    document.getElementById("orders-unit-tag").innerText = session.unidade_nome;
+    document.getElementById("login-modal").classList.remove("open");
+
+    switchCategory("LIMPEZA_ESCRITORIO");
+  } catch (err) {
+    errEl.innerText = "Erro de conexão: " + err.message;
+    errEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "🔓 Entrar e Carregar Catálogo";
+  }
+}
+
+function logout() {
+  if (!confirm("Deseja encerrar a sessão desta unidade?")) return;
+  location.reload();
+}
+
+function setActiveSidebarTab(tabKey) {
+  ["LIMPEZA_ESCRITORIO", "PAPEL_TONER", "MEUS_PEDIDOS"].forEach(k => {
+    const b = document.getElementById("tab-btn-" + k);
+    if (b) b.classList.toggle("active", k === tabKey);
+  });
+}
+
+function switchCategory(cat) {
+  activeCategory = cat;
+  lastFormCategory = cat;
+  setActiveSidebarTab(cat);
+
+  document.getElementById("view-form").classList.remove("hidden");
+  document.getElementById("view-orders").classList.add("hidden");
+  document.getElementById("topbar-form-controls").classList.remove("hidden");
+  document.getElementById("topbar-orders-controls").classList.add("hidden");
+
+  const info = CAT_LABELS[cat];
+  document.getElementById("active-cat-badge").innerText = `${info.icon} ${info.nome.toUpperCase()}`;
+  document.getElementById("cat-card-title").innerText = `${info.icon} Lista de Itens — ${info.nome}`;
+  document.getElementById("busca-item").value = "";
+  renderItemsTable();
+  updateCountersAndProgress();
+  if (window.innerWidth <= 920) document.getElementById("sidebar").classList.remove("open");
+}
+
+function openMyOrdersView() {
+  if (!session.unidade_id) return;
+  setActiveSidebarTab("MEUS_PEDIDOS");
+
+  document.getElementById("view-form").classList.add("hidden");
+  document.getElementById("view-orders").classList.remove("hidden");
+  document.getElementById("topbar-form-controls").classList.add("hidden");
+  document.getElementById("topbar-orders-controls").classList.remove("hidden");
+  document.getElementById("active-cat-badge").innerText = "📋 MEUS PEDIDOS / STATUS";
+
+  if (window.innerWidth <= 920) document.getElementById("sidebar").classList.remove("open");
+  loadUnitOrders();
+}
+
+async function loadUnitOrders() {
+  const listEl = document.getElementById("unit-orders-list");
+  listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">⏳ Buscando solicitações da unidade ${escapeHtml(session.unidade_nome)}...</p>`;
+
+  try {
+    const res = await callAppsScript({
+      action: "unit_orders",
+      unidade_id: session.unidade_id,
+      senha: session.senha
+    });
+    if (!res.ok) {
+      listEl.innerHTML = `<div class="alert-err">${escapeHtml(res.error || "Não foi possível carregar os pedidos.")}</div>`;
+      return;
+    }
+
+    unitOrdersCache = res.pedidos || [];
+    document.getElementById("cnt-MEUS_PEDIDOS").innerText = unitOrdersCache.length;
+
+    if (unitOrdersCache.length === 0) {
+      listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">Nenhuma solicitação ou inventário registrado para esta unidade ainda.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = unitOrdersCache.map((p, idx) => {
+      const isEstoque = p.tipo_registro === "ESTOQUE";
+      const catInfo = CAT_LABELS[p.categoria] || { icon: "📦", nome: p.categoria };
+      const stPill = isEstoque
+        ? `<span class="st-pill st-estoque">📊 Inventário Semanal Registrado</span>`
+        : `<span class="st-pill st-pedido">📤 Pedido Enviado • Anexar PDF no 1Doc</span>`;
+
+      const itensRows = (p.itens || []).map(it => `
+        <tr>
+          <td style="font-family:monospace; color:var(--muted);">${escapeHtml(it.item_id)}</td>
+          <td>${escapeHtml(it.descricao)}</td>
+          <td style="text-align:center;">${escapeHtml(it.unidade_medida)}</td>
+          <td style="text-align:center;"><strong>${it.estoque_atual}</strong></td>
+          <td style="text-align:center;"><strong>${isEstoque ? '—' : it.qtd_pedida}</strong></td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="order-hist-card ${isEstoque ? 'tipo-estoque' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <strong style="font-size:15px; color:#fff;">${escapeHtml(p.protocolo)}</strong>
+              <span style="font-size:12px; color:var(--accent-light); font-weight:700; margin-left:8px;">${catInfo.icon} ${escapeHtml(catInfo.nome)}</span>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                Data/Hora: <strong>${escapeHtml(formatarDataBR(p.data_hora_envio))}</strong> • Responsável: ${escapeHtml(p.solicitante_nome)}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${stPill}
+              ${!isEstoque ? `<button type="button" class="btn-mini" onclick="reprintOrderByIndex(${idx})">🖨️ Reimprimir PDF (1Doc)</button>` : ''}
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="edit-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Código</th>
+                  <th>Item</th>
+                  <th style="width:80px; text-align:center;">Unid.</th>
+                  <th style="width:110px; text-align:center;">Est. Informado</th>
+                  <th style="width:110px; text-align:center;">Qtd. Pedida</th>
+                </tr>
+              </thead>
+              <tbody>${itensRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (err) {
+    listEl.innerHTML = `<div class="alert-err">Erro de conexão: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function reprintOrderByIndex(idx) {
+  const p = unitOrdersCache[idx];
+  if (!p) return;
+  lastOrderData = p;
+  printLastGeneratedPDF();
+}
+
+function renderItemsTable() {
+  const wrap = document.getElementById("items-table-wrap");
+  const filtro = (document.getElementById("busca-item").value || "").trim().toLowerCase();
+  const itensCat = catalogo.filter(it =>
+    it.categoria === activeCategory &&
+    (!filtro || it.descricao.toLowerCase().includes(filtro) || it.item_id.toLowerCase().includes(filtro))
+  );
+
+  if (itensCat.length === 0) {
+    wrap.innerHTML = `<p style="color:var(--muted); padding:12px;">Nenhum item encontrado nesta categoria.</p>`;
+    return;
+  }
+
+  const rows = itensCat.map(it => {
+    const st = formState[it.item_id] || { estoque: "", qtd: "" };
+    const qtdNum = parseInt(st.qtd, 10) || 0;
+    const estValido = st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
+    const estClass = qtdNum > 0 ? (estValido ? "inp-ok" : "inp-error") : (estValido ? "inp-ok" : "");
+    const rowClass = qtdNum > 0 ? "row-requested" : (estValido ? "row-stock-only" : "");
+
+    return `
+      <tr class="${rowClass}" id="row-${it.item_id}">
+        <td style="width:95px; color:var(--muted); font-family:monospace; font-size:12px;">${escapeHtml(it.item_id)}</td>
+        <td><strong>${escapeHtml(it.descricao)}</strong></td>
+        <td style="width:95px; text-align:center; color:#cfcfcf;">${escapeHtml(it.unidade_medida)}</td>
+        <td style="width:140px;">
+          <input type="number" min="0" step="1" autocomplete="off"
+            id="est-${it.item_id}" class="${estClass}"
+            placeholder="Contar..."
+            value="${escapeAttr(st.estoque)}"
+            onpaste="return false;" ondrop="return false;"
+            oninput="onFieldChange('${it.item_id}', 'estoque', this.value)">
+        </td>
+        <td style="width:140px;">
+          <input type="number" min="0" step="1" autocomplete="off"
+            id="qtd-${it.item_id}"
+            placeholder="0"
+            value="${escapeAttr(st.qtd)}"
+            oninput="onFieldChange('${it.item_id}', 'qtd', this.value)">
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `
+    <table class="edit-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Descrição do Insumo</th>
+          <th style="text-align:center;">Unid.</th>
+          <th style="text-align:center;">Estoque Atual *</th>
+          <th style="text-align:center;">Qtd. Pedida (Opcional p/ Inventário)</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function onFieldChange(itemId, field, value) {
+  if (!formState[itemId]) formState[itemId] = { estoque: "", qtd: "" };
+  formState[itemId][field] = value;
+
+  const st = formState[itemId];
+  const qtdNum = parseInt(st.qtd, 10) || 0;
+  const estValido = st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
+
+  const row = document.getElementById("row-" + itemId);
+  const estInp = document.getElementById("est-" + itemId);
+  if (row) {
+    row.classList.toggle("row-requested", qtdNum > 0);
+    row.classList.toggle("row-stock-only", qtdNum === 0 && estValido);
+  }
+  if (estInp) {
+    estInp.classList.toggle("inp-ok", estValido);
+    estInp.classList.toggle("inp-error", qtdNum > 0 && !estValido);
+  }
+  updateCountersAndProgress();
+}
+
+function updateCountersAndProgress() {
+  Object.keys(CAT_LABELS).forEach(cat => {
+    const count = catalogo.filter(it => {
+      if (it.categoria !== cat) return false;
+      const st = formState[it.item_id];
+      return st && ((parseInt(st.qtd, 10) || 0) > 0 || (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10))));
+    }).length;
+    const el = document.getElementById("cnt-" + cat);
+    if (el) el.innerText = count;
+  });
+
+  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
+  const comEstoque = itensCat.filter(it => {
+    const st = formState[it.item_id];
+    return st && st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0;
+  }).length;
+  const comPedido = itensCat.filter(it => {
+    const st = formState[it.item_id];
+    return st && (parseInt(st.qtd, 10) || 0) > 0;
+  }).length;
+
+  const pct = itensCat.length ? Math.round((comEstoque / itensCat.length) * 100) : 0;
+  document.getElementById("prog-count").innerText = `${comEstoque} / ${itensCat.length}`;
+  document.getElementById("prog-fill").style.width = `${pct}%`;
+  document.getElementById("prog-msg").innerText = comPedido > 0
+    ? `${comPedido} item(ns) para pedido`
+    : (comEstoque > 0 ? `${comEstoque} estoque(s) pronto(s) p/ atualizar` : "Preencha estoques ou pedido");
+}
+
+async function submitStockOnly() {
+  const solicitante = document.getElementById("solicitante-nome").value.trim();
+  if (solicitante.length < 3) {
+    alert("⚠️ Informe o nome completo do responsável antes de atualizar o estoque.");
+    document.getElementById("solicitante-nome").focus();
+    return;
+  }
+
+  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
+  const itensEnviar = [];
+
+  itensCat.forEach(it => {
+    const st = formState[it.item_id];
+    if (!st) return;
+    if (st.estoque !== "" && !isNaN(parseInt(st.estoque, 10)) && parseInt(st.estoque, 10) >= 0) {
+      itensEnviar.push({
+        item_id: it.item_id,
+        estoque_atual: parseInt(st.estoque, 10)
+      });
+    }
+  });
+
+  if (itensEnviar.length === 0) {
+    alert("⚠️ Informe o Estoque Atual de pelo menos um item desta categoria para atualizar o inventário.");
+    return;
+  }
+
+  const catInfo = CAT_LABELS[activeCategory];
+  if (!confirm(`Confirmar ATUALIZAÇÃO DE ESTOQUE (sem pedido) de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nNenhum pedido de compra/entrega será gerado.`)) {
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-stock");
+  btn.disabled = true;
+  btn.innerText = "⏳ Atualizando estoque...";
+
+  try {
+    const res = await callAppsScript({
+      action: "submit_stock",
+      unidade_id: session.unidade_id,
+      senha: session.senha,
+      solicitante_nome: solicitante,
+      categoria: activeCategory,
+      itens: itensEnviar
+    });
+
+    if (!res.ok) {
+      alert("❌ " + (res.error || "Não foi possível atualizar o estoque."));
+      return;
+    }
+
+    itensCat.forEach(it => { delete formState[it.item_id]; });
+    renderItemsTable();
+    updateCountersAndProgress();
+
+    alert(`✅ Estoque semanal atualizado com sucesso!\n\nProtocolo de Inventário: ${res.inventario.protocolo}\nItens atualizados: ${res.inventario.qtd_itens}\n\nNão é necessário abrir 1Doc para atualização apenas de estoque.`);
+  } catch (err) {
+    alert("❌ Erro de comunicação: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📊 Atualizar Apenas Estoque (Sem Pedido)";
+  }
+}
+
+async function submitCurrentOrder() {
+  const solicitante = document.getElementById("solicitante-nome").value.trim();
+  if (solicitante.length < 3) {
+    alert("⚠️ Informe o nome completo do solicitante antes de enviar.");
+    document.getElementById("solicitante-nome").focus();
+    return;
+  }
+
+  const itensCat = catalogo.filter(it => it.categoria === activeCategory);
+  const itensEnviar = [];
+  const pendentesEstoque = [];
+
+  itensCat.forEach(it => {
+    const st = formState[it.item_id];
+    if (!st) return;
+    const qtd = parseInt(st.qtd, 10) || 0;
+    if (qtd > 0) {
+      if (st.estoque === "" || isNaN(parseInt(st.estoque, 10)) || parseInt(st.estoque, 10) < 0) {
+        pendentesEstoque.push(it.descricao);
+      } else {
+        itensEnviar.push({
+          item_id: it.item_id,
+          estoque_atual: parseInt(st.estoque, 10),
+          qtd_pedida: qtd
+        });
+      }
+    }
+  });
+
+  if (pendentesEstoque.length > 0) {
+    alert("⚠️ Você precisa declarar o ESTOQUE ATUAL (digite 0 se zerado) para os seguintes itens:\n\n- " + pendentesEstoque.join("\n- "));
+    renderItemsTable();
+    return;
+  }
+
+  if (itensEnviar.length === 0) {
+    alert("⚠️ Informe uma Quantidade Pedida maior que zero para pelo menos um item. Se quiser apenas informar o estoque sem pedir, use o botão '📊 Atualizar Apenas Estoque'.");
+    return;
+  }
+
+  const catInfo = CAT_LABELS[activeCategory];
+  if (!confirm(`Confirmar o envio do PEDIDO FORMAL de ${catInfo.nome.toUpperCase()} com ${itensEnviar.length} item(ns)?\n\nApós enviar, gere o PDF oficial para anexar no 1Doc.`)) {
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-order");
+  btn.disabled = true;
+  btn.innerText = "⏳ Gravando na nuvem...";
+
+  try {
+    const res = await callAppsScript({
+      action: "submit_order",
+      unidade_id: session.unidade_id,
+      senha: session.senha,
+      solicitante_nome: solicitante,
+      categoria: activeCategory,
+      itens: itensEnviar
+    });
+
+    if (!res.ok) {
+      alert("❌ " + (res.error || "Não foi possível gravar o pedido."));
+      return;
+    }
+
+    itensCat.forEach(it => { delete formState[it.item_id]; });
+    renderItemsTable();
+    updateCountersAndProgress();
+
+    lastOrderData = res.pedido;
+    document.getElementById("modal-protocolo").innerText = res.pedido.protocolo;
+    document.getElementById("modal-data").innerText = "Registrado em: " + formatarDataBR(res.pedido.data_hora_envio);
+    document.getElementById("success-modal").classList.add("open");
+  } catch (err) {
+    alert("❌ Erro de comunicação: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📤 Enviar Pedido & Gerar PDF (1Doc)";
+  }
+}
+
+async function reprintLastOrder() {
+  if (!session.unidade_id) return;
+  try {
+    const res = await callAppsScript({
+      action: "last_order",
+      unidade_id: session.unidade_id,
+      senha: session.senha,
+      categoria: lastFormCategory
+    });
+    if (!res.ok) {
+      alert("ℹ️ " + (res.error || "Nenhum pedido anterior encontrado."));
+      return;
+    }
+    lastOrderData = res.pedido;
+    printLastGeneratedPDF();
+  } catch (err) {
+    alert("❌ Erro ao buscar último pedido: " + err.message);
+  }
+}
+
+function closeSuccessModal() {
+  document.getElementById("success-modal").classList.remove("open");
+}
+
+const ORIGINAL_TITLE = document.title;
+
+function printLastGeneratedPDF() {
+  if (!lastOrderData) return;
+  const p = lastOrderData;
+  const catInfo = CAT_LABELS[p.categoria] || { nome: p.categoria, setor: "Almoxarifado" };
+
+  const rows = (p.itens || []).map((it, idx) => `
+    <tr>
+      <td class="num">${String(idx + 1).padStart(2, "0")}</td>
+      <td>${escapeHtml(it.item_id)}</td>
+      <td>${escapeHtml(it.descricao)}</td>
+      <td class="num">${escapeHtml(it.unidade_medida)}</td>
+      <td class="num"><strong>${it.estoque_atual}</strong></td>
+      <td class="num"><strong>${it.qtd_pedida}</strong></td>
+      <td class="num" style="width:75px;">&nbsp;</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("print-document").innerHTML = `
+    <div class="p-header">
+      <h1>${PREFEITURA_NOME}</h1>
+      <h2>${SECRETARIA_NOME}</h2>
+      <div style="margin-top:6px; font-weight:700; font-size:12pt;">REQUISIÇÃO PADRONIZADA DE INSUMOS — ${escapeHtml(catInfo.nome.toUpperCase())}</div>
+    </div>
+
+    <div class="p-meta-box">
+      <div class="p-meta-grid">
+        <div><strong>Protocolo Eletrônico:</strong> ${escapeHtml(p.protocolo)}</div>
+        <div><strong>Data/Hora do Envio:</strong> ${escapeHtml(formatarDataBR(p.data_hora_envio))}</div>
+        <div><strong>Unidade Solicitante:</strong> ${escapeHtml(p.unidade_nome)} (${escapeHtml(p.unidade_id)})</div>
+        <div><strong>Setor Destino (1Doc):</strong> ${escapeHtml(catInfo.setor)}</div>
+        <div style="grid-column: 1 / -1;"><strong>Responsável pela Solicitação:</strong> ${escapeHtml(p.solicitante_nome)}</div>
+      </div>
+    </div>
+
+    <table class="p-table">
+      <thead>
+        <tr>
+          <th class="num" style="width:36px;">#</th>
+          <th style="width:82px;">Código</th>
+          <th>Descrição do Material / Insumo</th>
+          <th class="num" style="width:70px;">Unid.</th>
+          <th class="num" style="width:88px;">Estoque Atual</th>
+          <th class="num" style="width:88px;">Qtd. Pedida</th>
+          <th class="num" style="width:82px;">Qtd. Atendida</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <div class="p-decl">
+      <strong>Declaração de Inventário:</strong> Declaro que os quantitativos informados na coluna <em>"Estoque Atual"</em> refletem a conferência física real do almoxarifado/estoque desta unidade na data da solicitação, estando ciente de que este documento deve ser protocolado via <strong>Memorando no 1Doc</strong> para liberação e entrega pela Secretaria Municipal de Saúde.
+    </div>
+
+    <table class="p-sig-table">
+      <tbody>
+        <tr>
+          <td><div class="p-sig-line">${escapeHtml(p.solicitante_nome)}<br>Responsável pela Unidade Solicitante</div></td>
+          <td><div class="p-sig-line">Conferência / Entrega — Secretaria de Saúde<br>Protocolo: ${escapeHtml(p.protocolo)}</div></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  document.title = "\u00A0";
+  window.print();
+  setTimeout(() => { document.title = ORIGINAL_TITLE; }, 600);
+}
+
+function formatarDataBR(isoStr) {
+  if (!isoStr) return "-";
+  const p = String(isoStr).split(" ");
+  const d = (p[0] || "").split("-");
+  if (d.length === 3) return `${d[2]}/${d[1]}/${d[0]} ${p[1] || ""}`.trim();
+  return isoStr;
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function escapeAttr(str) {
+  return String(str || "").replace(/"/g, "&quot;");
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+</body>
+</html>
